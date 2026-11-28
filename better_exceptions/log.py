@@ -9,7 +9,10 @@ def patch():
     import logging
     from . import format_exception
 
-    logging_format_exception = lambda exc_info: u''.join(format_exception(*exc_info))
+    # Logged exceptions must not contain colour escape codes (issue #87):
+    # logs are read in editors and files, not rendered by a terminal.
+    # The excepthook path to the terminal keeps its colours.
+    logging_format_exception = lambda exc_info: u''.join(format_exception(*exc_info, colored=False))
 
     if hasattr(logging, '_defaultFormatter'):
         logging._defaultFormatter.format_exception = logging_format_exception
